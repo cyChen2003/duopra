@@ -40,6 +40,7 @@ Yijie Lu<sup>1</sup> · Taolei Wang<sup>1</sup> · Yansi Li<sup>1</sup> · Muhua
 
 ## 动态
 
+- **2026-12-10** &nbsp; 发布 `train/` 下的三阶段[训练流水线](train/README.md)：协议 SFT、全双工强化学习（Dr. GRPO）与语义投影器修复，含随仓样例数据与离线契约测试。
 - **2026-11-20** &nbsp; 发布[演示视频](#video)：在 Duopra 应用中录制的三分钟——工具调用途中用户改口，它跟着改；把后台模型当作又一个工具来调用；被打断时接得上；还有它的工具，包括你自己添加的。
 - **2026-11-20** &nbsp; 预印本已在 [arXiv:2611.25773](https://arxiv.org/abs/2611.25773) 公开。
 - **2026-11-15** &nbsp; [项目主页](https://cychen2003.github.io/duopra/zh/)上线：两段真实会话的逐秒回放、完整结果和全部数字。代码与[模型权重](https://huggingface.co/Chechen123/Duopra)已经公开。
@@ -406,6 +407,8 @@ python scripts/accept-local.py --audio sample.wav --transport stream
 
 ## 代码地图
 
+协议 SFT、全双工强化学习与投影器修复见[训练指南](train/README.md)。
+
 ```text
 duopra/
 ├── frontend/static/     # 语音界面、工具卡片与本地字体
@@ -418,6 +421,7 @@ duopra/
 ├── deploy/              # NVIDIA Dockerfile 和配置示例
 ├── scripts/             # 启动、部署、模型清单与验收
 ├── tests/               # CPU 测试：协议、语音会话、工具与部署
+├── train/               # 三阶段训练流水线、配置与样例数据
 └── docs/                # 项目主页（GitHub Pages）与本 README 的配图
 ```
 

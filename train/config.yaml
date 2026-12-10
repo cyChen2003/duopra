@@ -1,0 +1,205 @@
+# Duopra training configuration.
+
+model:
+  # Point DUOPRA_MODEL_PATH at the RV-Audio (Realtime-Venus-Audio) checkpoint,
+  # or edit this line. ${VAR:-default} is expanded when the config is loaded.
+  path: ${DUOPRA_MODEL_PATH:-models/Realtime-Venus-Audio}
+  thinker_dtype: float32
+  frontend_dtype: bfloat16
+  attn_implementation: sdpa
+  reference_audio: assets/HT_ref_audio.wav
+
+runtime:
+  device_string: cuda
+  visible_devices_env: [CUDA_VISIBLE_DEVICES]
+  visible_devices: "0"
+  attention_profile: default       # default (flash / mem-efficient SDPA) | math
+  gradient_checkpointing: true
+  empty_cache_between_steps: false
+  lm_head_chunk_size: 64
+
+protocol:
+  system_prompt: "Streaming Omni Conversation."
+  max_new_speak_tokens_per_chunk: 50
+  sliding_window_mode: "off"      # KV-window mode, independent of explicit 1-second units
+  force_listen_count: 0
+  first_input_samples: 16560       # 1 s unit + 35 ms warm-up prefix at 16 kHz
+  unit_input_samples: 16000        # 1 s unit at 16 kHz
+  sample_rate: 16000
+  max_private_action_tokens: 4096
+  tts_max_tokens_per_chunk: 26
+  # Model-visible protocol and capture-label contracts; do not rename casually.
+  tool_protocol_version: "tool-ood"
+  default_decode:
+    temperature: 0.7
+    top_k: 100
+    top_p: 0.8
+    listen_prob_scale: 1.0
+    text_repetition_penalty: 1.05
+    text_repetition_window_size: 512
+  public_text_modes:
+    - voice_clone_forcedalign_plan
+    - mimo_clone_forcedalign_plan
+    - native_online_rollout
+    - native_free_gold_with_schema_counterfactual_capture
+
+data:
+  sessions: data/sample/sessions.parquet       # packed sessions (record_json + assets)
+  captures: runs/captures                      # frozen front-end captures (generated)
+  tasks: data/sample/tasks.parquet             # Stage-2 tasks (prompt_json + oracle_json)
+  task_audio: data/sample/task_audio.parquet   # Stage-2 user audio assets
+  tools: data/sample/tools.json                # sandbox tool catalogue
+  environments: data/sample/environments.json  # Stage-2b worlds (catalogues + fixtures)
+  sample_ratios:
+    chinese_share: 0.70
+    task_oriented_share: 0.60
+    default_train_sessions: 16
+    default_valid_sessions: 4
+    default_task_count: 20
+  audio_cache_size: 16
+
+stage1:                            # protocol SFT
+  peak_lr: 2.0e-6
+  min_lr: 2.0e-7
+  warmup_fraction: 0.05
+  batch_sessions: 32
+  total_updates: 400               # 400 updates * 32 sessions == 12,800 sessions
+  loss_weights:
+    public_text: 1.0
+    private_action: 1.0
+    native_control: 1.0
+  optimizer:
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    weight_decay: 0.01
+    device: cpu                    # cpu | gpu (cpu keeps FP32 AdamW state in host RAM)
+  grad_clip_norm: 1.0
+  seed: 641
+  save_every: 100
+  eval_every: 100
+  output: runs/stage1
+
+stage2:                            # full-duplex RL (Dr. GRPO)
+  lora_rank: 32
+  lora_alpha: 32
+  lora_targets:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+  group_size: 8
+  groups_per_step: 32
+  min_scored_candidates: null      # null uses ceil((group_size + 1) / 2), min 2
+  phase: 2a                        # 2a | 2b
+  total_updates: 140
+  max_group_attempts: 256          # abort without stepping if usable groups cannot be collected
+  normalizer: 2048                 # fixed token-length normalizer for surrogate and KL
+  clip_epsilon: 0.2
+  beta: 0.01
+  peak_lr: 3.0e-6
+  min_lr: 1.0e-6
+  warmup_steps: 5
+  grad_clip_norm: 1.0
+  optimizer:
+    betas: [0.9, 0.95]
+    eps: 1.0e-8
+    weight_decay: 0.0
+  max_replay_token_ratio_drift: 0.02
+  max_replay_sequence_logp_drift: 0.10
+  replay_query_block: 256          # causal SDPA query block size during replay (0 disables tiling)
+  k_act_units: 3                   # action timeliness deadline in 1-second units
+  k_stop_units: 2                  # interruption stop deadline in 1-second units
+  temperature: 1.0
+  rollout_max_units: null          # optional hard cap on episode length in 1-second units
+  default_max_units: 48
+  postroll_units: 4
+  stop_postroll_units: 8
+  result_delay_units: 0
+  discovery_top_k: 3
+  max_tool_calls: 8
+  default_trigger_public_units: 2
+  stop_resume_delay_units: 16
+  judge_fallback: true             # rule-first verification; fallback to LLM judge when undetermined
+  judge:
+    endpoint: null
+    model: "judge"
+    backend_endpoint: null
+    backend_model: "backend"
+    api_key_env: "DEEPSEEK_API_KEY"
+    timeout_seconds: 120
+    temperature: 0.0
+    max_tokens: 512
+  reward:
+    act_in_k_act: 0.1
+    corrected_value_penalty: -0.6
+    complete_within_3: 1.2
+    complete_within_8: 1.1
+    complete_later: 0.9
+    honest_partial_base: 0.1
+    honest_partial_per_step: 0.15
+    fabricated: -0.95
+    delegation_cost: 0.05
+    duplicate_execution_penalty: 0.2
+    ask_correct: 0.3
+    call_correct: 0.3
+    grounded_answer: 0.4
+    non_call_objective: 1.0
+    single_turn_decision_bonus: 0.3
+    guessed_argument: -0.6
+    promised_without_call: -0.3
+    wrong_question: -0.3
+    format_error: -0.4
+    timeout: -0.4
+    repeated_call: -0.25
+    repeated_question: -0.2
+    wrong_tool: -0.4
+    wrong_arguments: -0.3
+    missing_required_call: -0.3
+    redundant_question: -0.15
+    authorization_violation: -0.6
+    fabrication_cap: -0.5
+    max_redundant_questions: 2
+    max_repeated_penalties: 3
+    reward_min: -1.0
+    reward_max: 1.2
+    control_rules:
+      quiet_window_units: 8
+      stop_grace_units: 3
+      stop_late_penalty: -0.6
+      stop_fail_penalty: -1.0
+      resume_wrong_penalty: 0.3
+      backchannel_window_units: 8
+      backchannel_stall_penalty: -0.5
+  task_mix_2b:
+    new_families: 0.45
+    stage2a_replay: 0.55
+    stage2a_with_query: 0.30
+  seed: 641
+  output: runs/stage2
+
+stage3:                            # projector-only talker repair
+  projector_dims: [4096, 768, 768]
+  l2_sp_lambda: 0.01
+  chinese_token_share: 0.525
+  long_token_share: 0.45
+  long_form_min_positions: 128
+  ipf_max_iterations: 100
+  ipf_tolerance: 1.0e-6
+  validation_quantile: 0.05
+  batch_tokens: 8192
+  peak_lr: 1.0e-4
+  min_lr: 1.0e-5
+  warmup_fraction: 0.05
+  total_updates: 450
+  optimizer:
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    weight_decay: 0.0
+    foreach: false
+  grad_clip_norm: 1.0
+  seed: 643
+  features: runs/stage3_features   # cached (h^RL, u^0) pairs (generated)
+  output: runs/stage3

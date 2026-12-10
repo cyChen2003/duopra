@@ -40,6 +40,7 @@ Yijie Lu<sup>1</sup> · Taolei Wang<sup>1</sup> · Yansi Li<sup>1</sup> · Muhua
 
 ## News
 
+- **2026-12-10** &nbsp; The three-stage [training pipeline](train/README.md) is out under `train/`: protocol SFT, full-duplex RL (Dr. GRPO) and semantic projector repair, with bundled sample data and offline contract tests.
 - **2026-11-20** &nbsp; The [demo video](#video) is out: three minutes in the Duopra app — a tool call it redirects when the user changes their mind, the backend model called as one more tool, interruptions it keeps up with, and its tools, including one you add yourself.
 - **2026-11-20** &nbsp; The preprint is out on [arXiv:2611.25773](https://arxiv.org/abs/2611.25773).
 - **2026-11-15** &nbsp; The [project page](https://cychen2003.github.io/duopra/) is live, with both recorded sessions replayed second by second, the full results and every number. Code and [model weights](https://huggingface.co/Chechen123/Duopra) are out.
@@ -406,6 +407,8 @@ python scripts/accept-local.py --audio sample.wav --transport stream
 
 ## Repository layout
 
+For protocol SFT, full-duplex RL and projector training, see the [training guide](train/README.md).
+
 ```text
 duopra/
 ├── frontend/static/     # voice UI, tool cards, local fonts
@@ -418,6 +421,7 @@ duopra/
 ├── deploy/              # NVIDIA Dockerfile and configuration example
 ├── scripts/             # start, deploy, model inventory, acceptance
 ├── tests/               # CPU tests: protocol, voice sessions, tools, deployment
+├── train/               # three-stage training pipeline, configs and sample data
 └── docs/                # the project page (GitHub Pages) and the figures of this README
 ```
 

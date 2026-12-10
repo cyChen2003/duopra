@@ -1,0 +1,46 @@
+# Generated artefacts
+runs/
+*.pt
+*.safetensors
+*.partial
+
+# Local reference material (not part of the repository)
+_raw/
+_ref/
+
+# Credentials, machine-specific configuration and private keys
+.env
+.env.*
+.ssh/
+.secrets/
+*.key
+*.pem
+*.p12
+*.pfx
+id_ed25519*
+id_rsa*
+*.local.yaml
+
+# Environments / caches
+__pycache__/
+*.py[cod]
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+# Generated corpora and model weights
+models/
+data/sessions.parquet
+data/sessions.json
+data/tasks.parquet
+data/tasks.json
+data/task_audio.parquet
+data/tools.json
+data/environments.json
+
+# Logs and OS noise
+*.log
+.DS_Store
+Thumbs.db
+*.egg-info/
+build/
+dist/

@@ -1,0 +1,14 @@
+{
+  "sessions": 20,
+  "train": 16,
+  "valid": 4,
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "source_roles": [
+    "existing",
+    "retention"
+  ],
+  "units": 579
+}

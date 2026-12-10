@@ -1,0 +1,16 @@
+# Duopra training dependencies.
+#
+# The RV-Audio base model ships custom modelling code and is loaded with
+# trust_remote_code, so transformers must stay on the version it was released
+# against.
+transformers==4.51.0
+accelerate>=1.0,<2
+torch>=2.9,<2.10
+numpy>=1.26,<3
+scipy>=1.11
+soundfile>=0.12
+librosa>=0.10,<0.12
+pillow>=10,<14
+pyarrow>=14
+pyyaml>=6
+safetensors>=0.4

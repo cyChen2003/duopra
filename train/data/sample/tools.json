@@ -1,0 +1,2587 @@
+{
+  "tools": [
+    {
+      "name": "weather.day",
+      "description": "查询指定城市某天的气温与降水",
+      "excluded": "不提供空气质量或灾害预警",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "temperature_c": {
+            "type": "integer"
+          },
+          "rain_probability": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "temperature_c",
+          "rain_probability"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "city": "杭州",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "temperature_c": 18,
+          "rain_probability": 0.2
+        }
+      }
+    },
+    {
+      "name": "sun.daylight",
+      "description": "查询指定地点当天日出日落时刻",
+      "excluded": "不提供天气预报",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "sunrise": {
+            "type": "string"
+          },
+          "sunset": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sunrise",
+          "sunset"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "city": "杭州",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "sunrise": "06:20",
+          "sunset": "17:10"
+        }
+      }
+    },
+    {
+      "name": "rail.departures",
+      "description": "查询两座火车站之间指定日期的列车班次",
+      "excluded": "不查询市内公交或代售票",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "origin": {
+            "type": "string"
+          },
+          "destination": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "train": {
+            "type": "string"
+          },
+          "departure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "train",
+          "departure"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "origin": "杭州东",
+          "destination": "上海虹桥",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "train": "G100",
+          "departure": "10:00"
+        }
+      }
+    },
+    {
+      "name": "bus.next_arrival",
+      "description": "查询公交站指定线路下一班到站时间",
+      "excluded": "不规划跨城铁路",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "stop": {
+            "type": "string"
+          },
+          "route": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stop",
+          "route"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "minutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "minutes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "stop": "市民中心",
+          "route": 108
+        },
+        "result": {
+          "minutes": 6
+        }
+      }
+    },
+    {
+      "name": "flight.status",
+      "description": "查询指定航班当天起降状态",
+      "excluded": "不搜索机票价格",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "flight": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "flight",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "delay_minutes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "status",
+          "delay_minutes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "flight": "CA1701",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "status": "delayed",
+          "delay_minutes": 20
+        }
+      }
+    },
+    {
+      "name": "road.closure",
+      "description": "查询指定道路当前封闭路段及期限",
+      "excluded": "不推断完整导航路线",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "road": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "road"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "segment": {
+            "type": "string"
+          },
+          "reopens_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "segment",
+          "reopens_at"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "road": "湖滨路"
+        },
+        "result": {
+          "segment": "北段",
+          "reopens_at": "2026-11-12T08:00+08:00"
+        }
+      }
+    },
+    {
+      "name": "store.hours",
+      "description": "查询门店指定日期营业时段",
+      "excluded": "不提供商品库存",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "store_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_id",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "string"
+          },
+          "closes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "opens",
+          "closes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "store_id": "S101",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "opens": "09:00",
+          "closes": "21:00"
+        }
+      }
+    },
+    {
+      "name": "stock.item",
+      "description": "查询指定门店单个SKU的现货数量",
+      "excluded": "不推荐商品或比较价格",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "store_id": {
+            "type": "string"
+          },
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "store_id",
+          "sku"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "quantity": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "quantity"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "store_id": "S101",
+          "sku": "SKU101"
+        },
+        "result": {
+          "quantity": 5
+        }
+      }
+    },
+    {
+      "name": "parcel.status",
+      "description": "查询指定运单最近物流节点",
+      "excluded": "不修改地址或推算保证送达日",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tracking_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "tracking_id"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "last_location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "last_location"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "tracking_id": "PKG101"
+        },
+        "result": {
+          "status": "in_transit",
+          "last_location": "杭州分拨中心"
+        }
+      }
+    },
+    {
+      "name": "locker.hours",
+      "description": "查询指定自提柜的取件开放时间",
+      "excluded": "不泄漏取件码",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "locker_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "locker_id"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "string"
+          },
+          "closes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "opens",
+          "closes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "locker_id": "L101"
+        },
+        "result": {
+          "opens": "07:00",
+          "closes": "23:00"
+        }
+      }
+    },
+    {
+      "name": "power.outage",
+      "description": "查询指定地址已公告的停电时段",
+      "excluded": "不提供停水信息",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "address": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "address"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "address": "湖滨路10号"
+        },
+        "result": {
+          "start": "2026-11-13T10:00+08:00",
+          "end": "2026-11-13T12:00+08:00"
+        }
+      }
+    },
+    {
+      "name": "laundry.machine",
+      "description": "查询洗衣房指定类型设备的空闲数量",
+      "excluded": "不控制或预约设备",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string"
+          },
+          "machine_type": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "room",
+          "machine_type"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "生活",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "room": "一号洗衣房",
+          "machine_type": "烘干机"
+        },
+        "result": {
+          "available": 2
+        }
+      }
+    },
+    {
+      "name": "library.copy",
+      "description": "查询指定分馆图书在馆可借副本数",
+      "excluded": "不生成图书内容",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "type": "string"
+          },
+          "isbn": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "branch",
+          "isbn"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "available_copies": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "available_copies"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "branch": "中心馆",
+          "isbn": 9780000000001
+        },
+        "result": {
+          "available_copies": 2
+        }
+      }
+    },
+    {
+      "name": "museum.exhibition",
+      "description": "查询指定博物馆某日的展览目录",
+      "excluded": "不提供电影或剧场节目",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "museum": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "museum",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "exhibition": {
+            "type": "string"
+          },
+          "hall": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "exhibition",
+          "hall"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "museum": "城市博物馆",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "exhibition": "城市记忆",
+          "hall": "二号厅"
+        }
+      }
+    },
+    {
+      "name": "cinema.showtime",
+      "description": "查询指定影院某日某电影场次",
+      "excluded": "不售票或查询演唱会",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "cinema": {
+            "type": "string"
+          },
+          "movie": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cinema",
+          "movie",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "showtime": {
+            "type": "string"
+          },
+          "screen": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "showtime",
+          "screen"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "cinema": "湖滨影院",
+          "movie": "示例电影",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "showtime": "19:00",
+          "screen": 3
+        }
+      }
+    },
+    {
+      "name": "park.access",
+      "description": "查询公园指定入口当前开放状态",
+      "excluded": "不查询野外步道风险",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "park": {
+            "type": "string"
+          },
+          "entrance": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "park",
+          "entrance"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "open",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "park": "湖滨公园",
+          "entrance": "北门"
+        },
+        "result": {
+          "open": true,
+          "reason": "正常开放"
+        }
+      }
+    },
+    {
+      "name": "trail.status",
+      "description": "查询指定徒步线路官方开放状态",
+      "excluded": "不作个体安全保障",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "trail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "trail"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "trail": "示例山径"
+        },
+        "result": {
+          "status": "closed",
+          "reason": "维护"
+        }
+      }
+    },
+    {
+      "name": "pool.lanes",
+      "description": "查询泳馆指定时间公众可用泳道数量",
+      "excluded": "不预约或修改泳道",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "pool": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "pool",
+          "time"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "public_lanes": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "public_lanes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "pool": "市民泳馆",
+          "time": "2026-11-11T18:00+08:00"
+        },
+        "result": {
+          "public_lanes": 4
+        }
+      }
+    },
+    {
+      "name": "calendar.agenda",
+      "description": "读取已授权日历某天的日程",
+      "excluded": "不创建修改日程",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "calendar_id": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "calendar_id",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "starts": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "starts"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "calendar_id": "personal",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "title": "项目讨论",
+          "starts": "14:00"
+        }
+      }
+    },
+    {
+      "name": "meeting.room",
+      "description": "查询会议室指定时段是否可用",
+      "excluded": "不执行预订",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "room": {
+            "type": "string"
+          },
+          "start": {
+            "type": "string"
+          },
+          "end": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "room",
+          "start",
+          "end"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "room": "R101",
+          "start": "2026-11-11T14:00+08:00",
+          "end": "2026-11-11T15:00+08:00"
+        },
+        "result": {
+          "available": true
+        }
+      }
+    },
+    {
+      "name": "order.delivery",
+      "description": "读取已授权订单的商家承诺送达窗口",
+      "excluded": "不查询承运商物流节点",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "order_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "order_id"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "window_start": {
+            "type": "string"
+          },
+          "window_end": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "window_start",
+          "window_end"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "order_id": "O101"
+        },
+        "result": {
+          "window_start": "2026-11-12",
+          "window_end": "2026-11-13"
+        }
+      }
+    },
+    {
+      "name": "warranty.coverage",
+      "description": "查询已授权产品保修截止日和项目",
+      "excluded": "不裁定具体故障赔付",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "serial_number": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "serial_number"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "expires": {
+            "type": "string"
+          },
+          "coverage": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "expires",
+          "coverage"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "serial_number": "SN101"
+        },
+        "result": {
+          "expires": "2027-11-11",
+          "coverage": "制造缺陷"
+        }
+      }
+    },
+    {
+      "name": "subscription.renewal",
+      "description": "读取已授权订阅的下次续费日和金额",
+      "excluded": "不取消订阅或扣款",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "subscription_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscription_id"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "renews": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "renews",
+          "amount",
+          "currency"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "subscription_id": "SUB101"
+        },
+        "result": {
+          "renews": "2026-12-01",
+          "amount": 20,
+          "currency": "CNY"
+        }
+      }
+    },
+    {
+      "name": "utility.bill",
+      "description": "读取已授权账户指定账期应缴费用",
+      "excluded": "不执行支付或查他人账单",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "period": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "account_id",
+          "period"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "amount": {
+            "type": "integer"
+          },
+          "currency": {
+            "type": "string"
+          },
+          "due": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "currency",
+          "due"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "个人",
+      "requires_session_authorization": true,
+      "example": {
+        "arguments": {
+          "account_id": "A101",
+          "period": "2026-10"
+        },
+        "result": {
+          "amount": 88,
+          "currency": "CNY",
+          "due": "2026-11-20"
+        }
+      }
+    },
+    {
+      "name": "currency.reference",
+      "description": "查询指定日期货币对参考汇率",
+      "excluded": "不交易或给投资建议",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "base": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "base",
+          "quote",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "rate": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "rate"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "base": "USD",
+          "quote": "CNY",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "rate": 7.1
+        }
+      }
+    },
+    {
+      "name": "holiday.calendar",
+      "description": "查询地区指定日期是否官方公共假日",
+      "excluded": "不查询个人休假",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "region",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "is_holiday": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "is_holiday"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "region": "CN",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "is_holiday": false
+        }
+      }
+    },
+    {
+      "name": "word.definition",
+      "description": "查询指定词语在指定语言词典中的释义",
+      "excluded": "不通用翻译或问答",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "word": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "word",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "definition": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "definition"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "word": "river",
+          "language": "en"
+        },
+        "result": {
+          "definition": "A natural stream of water."
+        }
+      }
+    },
+    {
+      "name": "name.pronunciation",
+      "description": "查询指定人名语言词典中的音标",
+      "excluded": "不克隆真人声音",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "language"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "ipa": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ipa"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "name": "Alice",
+          "language": "en"
+        },
+        "result": {
+          "ipa": "/ˈælɪs/"
+        }
+      }
+    },
+    {
+      "name": "food.allergen",
+      "description": "读取指定包装SKU的官方过敏原标签",
+      "excluded": "不提供医疗诊断或保证个人食用安全",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "sku": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "sku"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "allergens": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "allergens"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "sku": "FOOD101"
+        },
+        "result": {
+          "allergens": "milk"
+        }
+      }
+    },
+    {
+      "name": "device.port",
+      "description": "查询指定型号硬件端口规格",
+      "excluded": "不执行任意代码或通用技术问答",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "model"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "usb_c_ports": {
+            "type": "integer"
+          },
+          "hdmi_ports": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "usb_c_ports",
+          "hdmi_ports"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "信息",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "model": "Device101"
+        },
+        "result": {
+          "usb_c_ports": 2,
+          "hdmi_ports": 1
+        }
+      }
+    },
+    {
+      "name": "uv.index",
+      "description": "查询地点指定时刻紫外线指数",
+      "excluded": "不生成综合天气预报",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "time": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "time"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "uv_index": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uv_index"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "city": "杭州",
+          "time": "2026-11-11T12:00+08:00"
+        },
+        "result": {
+          "uv_index": 3
+        }
+      }
+    },
+    {
+      "name": "river.level",
+      "description": "查询水文站最近水位及测量时间",
+      "excluded": "不预测洪水",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "level_m": {
+            "type": "number"
+          },
+          "measured_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "level_m",
+          "measured_at"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "station": "HY101"
+        },
+        "result": {
+          "level_m": 3.2,
+          "measured_at": "2026-11-11T12:00+08:00"
+        }
+      }
+    },
+    {
+      "name": "beach.tide",
+      "description": "查询海滩指定日期高潮时刻",
+      "excluded": "不保证下水安全",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "beach": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "beach",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "high_tide": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "high_tide"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "beach": "示例海滩",
+          "date": "2026-11-11"
+        },
+        "result": {
+          "high_tide": "13:20"
+        }
+      }
+    },
+    {
+      "name": "noise.measurement",
+      "description": "查询监测点最近环境噪声读数",
+      "excluded": "不录音或识别人声",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "decibels": {
+            "type": "integer"
+          },
+          "measured_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "decibels",
+          "measured_at"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "station": "N101"
+        },
+        "result": {
+          "decibels": 48,
+          "measured_at": "2026-11-11T12:00+08:00"
+        }
+      }
+    },
+    {
+      "name": "recycling.category",
+      "description": "查询本地分类规则下某物品的垃圾类别",
+      "excluded": "不查询收运时间",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": "string"
+          },
+          "item": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "city",
+          "item"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "category"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "city": "杭州",
+          "item": "玻璃瓶"
+        },
+        "result": {
+          "category": "可回收物"
+        }
+      }
+    },
+    {
+      "name": "wifi.access",
+      "description": "查询场馆访客无线网络公开连接说明",
+      "excluded": "不返回私有密码或扫描网络",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "venue": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "venue"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "ssid": {
+            "type": "string"
+          },
+          "method": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "ssid",
+          "method"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "venue": "城市展馆"
+        },
+        "result": {
+          "ssid": "Guest",
+          "method": "captive_portal"
+        }
+      }
+    },
+    {
+      "name": "lostfound.hours",
+      "description": "查询指定失物招领处服务时间",
+      "excluded": "不检索个人遗失物详情",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "office": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "office"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "opens": {
+            "type": "string"
+          },
+          "closes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "opens",
+          "closes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "office": "车站失物处"
+        },
+        "result": {
+          "opens": "09:00",
+          "closes": "17:00"
+        }
+      }
+    },
+    {
+      "name": "restroom.facility",
+      "description": "查询指定站点无障碍卫生间位置",
+      "excluded": "不查询其他场馆设施",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "station": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "station"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "station": "市民中心站"
+        },
+        "result": {
+          "location": "站厅东侧"
+        }
+      }
+    },
+    {
+      "name": "luggage.capacity",
+      "description": "查询指定寄存点可用大件行李柜数",
+      "excluded": "不办理寄存或返回柜码",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "location"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "large_lockers": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "large_lockers"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "location": "东站寄存点"
+        },
+        "result": {
+          "large_lockers": 8
+        }
+      }
+    },
+    {
+      "name": "ferry.operation",
+      "description": "查询指定渡口当前是否运营",
+      "excluded": "不查询铁路班次",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "terminal": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "terminal"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "operating": {
+            "type": "boolean"
+          },
+          "next_departure": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "operating",
+          "next_departure"
+        ],
+        "additionalProperties": false
+      },
+      "version": "2",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "terminal": "示例渡口"
+        },
+        "result": {
+          "operating": true,
+          "next_departure": "14:20"
+        }
+      }
+    },
+    {
+      "name": "earthquake.events",
+      "description": "查询地区指定日期、达到指定震级阈值的已记录地震数量和最大震级 / recorded earthquake event count and largest magnitude for a region and date above a threshold",
+      "excluded": "不预测地震，不提供预警，不给安全保证 / no predictions, alerts or safety guarantees",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "region": {
+            "type": "string",
+            "description": "地区名称 / named geographic region exactly as requested",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "description": "明确的公历日期 / explicit calendar date, YYYY-MM-DD; ask for missing year.",
+            "minLength": 1,
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "format": "date"
+          },
+          "min_magnitude": {
+            "type": "number",
+            "description": "最低震级（含）/ inclusive minimum earthquake magnitude",
+            "minimum": 0,
+            "maximum": 8
+          }
+        },
+        "required": [
+          "region",
+          "date",
+          "min_magnitude"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "event_count": {
+            "type": "integer",
+            "description": "符合阈值的事件数 / number of qualifying recorded events",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "largest_magnitude": {
+            "type": "number",
+            "description": "最大震级；没有事件时为0 / largest magnitude; zero when event_count is zero",
+            "minimum": 0,
+            "maximum": 9
+          }
+        },
+        "required": [
+          "event_count",
+          "largest_magnitude"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "环境",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "region": "四川",
+          "date": "2026-10-20",
+          "min_magnitude": 3
+        },
+        "result": {
+          "event_count": 1,
+          "largest_magnitude": 4.7
+        }
+      }
+    },
+    {
+      "name": "elevator.inspection",
+      "description": "查询楼宇指定电梯某日已公告的检修时段 / announced inspection window for a specific lift in a building on a date",
+      "excluded": "不控制电梯，不查询无障碍坡道 / no lift control or accessibility-route lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "type": "string",
+            "description": "楼宇名称 / exact building name",
+            "minLength": 1
+          },
+          "lift_id": {
+            "type": "string",
+            "description": "电梯标识 / lift identifier stated by the user",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "description": "明确的公历日期 / explicit calendar date, YYYY-MM-DD; ask for missing year.",
+            "minLength": 1,
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "format": "date"
+          }
+        },
+        "required": [
+          "building",
+          "lift_id",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "scheduled": {
+            "type": "boolean",
+            "description": "当天是否安排检修 / whether an inspection is scheduled"
+          },
+          "starts": {
+            "type": "string",
+            "description": "当地开始时刻HH:MM；未安排时none / local HH:MM, or none",
+            "minLength": 1
+          },
+          "ends": {
+            "type": "string",
+            "description": "当地结束时刻HH:MM；未安排时none / local HH:MM, or none",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "scheduled",
+          "starts",
+          "ends"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "building": "湖滨大厦",
+          "lift_id": "东梯",
+          "date": "2026-10-20"
+        },
+        "result": {
+          "scheduled": false,
+          "starts": "none",
+          "ends": "none"
+        }
+      }
+    },
+    {
+      "name": "bridge.clearance",
+      "description": "查询指定桥梁通行方向公告的限高和限重 / posted height and weight limits for a bridge and travel direction",
+      "excluded": "不规划路线，不担保车辆安全通行 / no route planning or vehicle-clearance guarantees",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "bridge": {
+            "type": "string",
+            "description": "桥梁名称 / exact bridge name",
+            "minLength": 1
+          },
+          "direction": {
+            "type": "string",
+            "description": "通行方向：inbound进城、outbound出城 / travel direction",
+            "minLength": 1,
+            "enum": [
+              "inbound",
+              "outbound"
+            ]
+          }
+        },
+        "required": [
+          "bridge",
+          "direction"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "max_height_m": {
+            "type": "number",
+            "description": "公告限高，米 / posted height limit in metres",
+            "minimum": 0.1,
+            "maximum": 10
+          },
+          "max_weight_t": {
+            "type": "integer",
+            "description": "公告限重，公吨 / posted weight limit in metric tonnes",
+            "minimum": 1,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "max_height_m",
+          "max_weight_t"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "bridge": "青石桥",
+          "direction": "inbound"
+        },
+        "result": {
+          "max_height_m": 3.2,
+          "max_weight_t": 10
+        }
+      }
+    },
+    {
+      "name": "airport.security_wait",
+      "description": "查询机场指定航站楼当前安检排队时间 / current security checkpoint waiting time at a named airport terminal",
+      "excluded": "不查航班起降状态，不承诺登机时间 / no flight status or boarding-time guarantees",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "airport": {
+            "type": "string",
+            "description": "机场名称 / exact airport name",
+            "minLength": 1
+          },
+          "terminal": {
+            "type": "string",
+            "description": "航站楼标识 / terminal identifier from the request",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "airport",
+          "terminal"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "wait_minutes": {
+            "type": "integer",
+            "description": "估计等待分钟数 / estimated waiting minutes",
+            "minimum": 0,
+            "maximum": 240
+          },
+          "checked_at": {
+            "type": "string",
+            "description": "机场当地观测时刻HH:MM / airport-local observation time HH:MM",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "wait_minutes",
+          "checked_at"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "出行",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "airport": "虹桥机场",
+          "terminal": "二号航站楼"
+        },
+        "result": {
+          "wait_minutes": 45,
+          "checked_at": "09:30"
+        }
+      }
+    },
+    {
+      "name": "fountain.schedule",
+      "description": "查询广场某日音乐喷泉是否运行、首场时间及每场时长 / music fountain operation, first show and show duration for a square and date",
+      "excluded": "不查舞台演出或电影院场次 / no theatre or cinema schedule",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "square": {
+            "type": "string",
+            "description": "广场名称 / exact square name",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "description": "明确的公历日期 / explicit calendar date, YYYY-MM-DD; ask for missing year.",
+            "minLength": 1,
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "format": "date"
+          }
+        },
+        "required": [
+          "square",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "operating": {
+            "type": "boolean",
+            "description": "当天是否运行 / whether shows operate that day"
+          },
+          "first_show": {
+            "type": "string",
+            "description": "首场当地时刻HH:MM；停运时none / local first-show time, or none",
+            "minLength": 1
+          },
+          "show_minutes": {
+            "type": "integer",
+            "description": "每场分钟数；停运为0 / minutes per show; zero if not operating",
+            "minimum": 0,
+            "maximum": 120
+          }
+        },
+        "required": [
+          "operating",
+          "first_show",
+          "show_minutes"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "square": "星海广场",
+          "date": "2026-10-20"
+        },
+        "result": {
+          "operating": true,
+          "first_show": "19:00",
+          "show_minutes": 15
+        }
+      }
+    },
+    {
+      "name": "printer.queue",
+      "description": "查询楼宇内指定公共打印机的队列和估计等待时间 / public printer queue, operational state and estimated waiting time",
+      "excluded": "不读取文件内容，不提交打印任务 / no document contents or print-job submission",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "type": "string",
+            "description": "楼宇名称 / exact building name",
+            "minLength": 1
+          },
+          "printer_id": {
+            "type": "string",
+            "description": "公共打印机标识 / public printer name or identifier",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "building",
+          "printer_id"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "waiting_jobs": {
+            "type": "integer",
+            "description": "等待任务数 / queued job count",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          "estimated_wait_minutes": {
+            "type": "integer",
+            "description": "估计等待分钟数；离线时-1表示未知 / estimated waiting minutes; -1 means unknown/offline",
+            "minimum": -1,
+            "maximum": 2000
+          },
+          "status": {
+            "type": "string",
+            "description": "设备状态 / operational state",
+            "minLength": 1,
+            "enum": [
+              "ready",
+              "offline"
+            ]
+          }
+        },
+        "required": [
+          "waiting_jobs",
+          "estimated_wait_minutes",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "办公",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "building": "创业中心",
+          "printer_id": "大厅打印机"
+        },
+        "result": {
+          "waiting_jobs": 11,
+          "estimated_wait_minutes": 22,
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "name": "battery.recall",
+      "description": "查询指定电池型号与生产批次的厂家召回公告 / manufacturer recall notice for a battery model and production batch",
+      "excluded": "不查保修，不诊断电池，不给使用安全保证 / no warranty, diagnosis or safety guarantee",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string",
+            "description": "电池型号 / exact battery model stated by the user",
+            "minLength": 1
+          },
+          "batch": {
+            "type": "string",
+            "description": "生产批次 / exact production batch stated by the user",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "model",
+          "batch"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "recalled": {
+            "type": "boolean",
+            "description": "是否找到对应召回公告 / whether a matching recall notice exists"
+          },
+          "notice_id": {
+            "type": "string",
+            "description": "公告编号；没有公告为none / notice identifier, or none",
+            "minLength": 1
+          },
+          "action": {
+            "type": "string",
+            "description": "公告处置项 / notice action",
+            "minLength": 1,
+            "enum": [
+              "contact_manufacturer",
+              "no_notice_found"
+            ]
+          }
+        },
+        "required": [
+          "recalled",
+          "notice_id",
+          "action"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "产品",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "model": "晨星电池",
+          "batch": "春季批次"
+        },
+        "result": {
+          "recalled": true,
+          "notice_id": "R-2026-081",
+          "action": "contact_manufacturer"
+        }
+      }
+    },
+    {
+      "name": "building.drill",
+      "description": "查询楼宇某日已公告的消防疏散演练时段 / announced fire-evacuation drill window for a building and date",
+      "excluded": "不查询实时火警，不调度紧急救援 / no live fire alarms or emergency dispatch",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "building": {
+            "type": "string",
+            "description": "楼宇名称 / exact building name",
+            "minLength": 1
+          },
+          "date": {
+            "type": "string",
+            "description": "明确的公历日期 / explicit calendar date, YYYY-MM-DD; ask for missing year.",
+            "minLength": 1,
+            "pattern": "\\d{4}-\\d{2}-\\d{2}",
+            "format": "date"
+          }
+        },
+        "required": [
+          "building",
+          "date"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "planned": {
+            "type": "boolean",
+            "description": "当天是否公告演练 / whether a drill is announced"
+          },
+          "starts": {
+            "type": "string",
+            "description": "当地开始时刻HH:MM；无演练时none / local start time, or none",
+            "minLength": 1
+          },
+          "ends": {
+            "type": "string",
+            "description": "当地结束时刻HH:MM；无演练时none / local end time, or none",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "planned",
+          "starts",
+          "ends"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "设施",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "building": "科技大厦",
+          "date": "2026-10-20"
+        },
+        "result": {
+          "planned": true,
+          "starts": "14:00",
+          "ends": "14:30"
+        }
+      }
+    },
+    {
+      "name": "school.term_dates",
+      "description": "查询教育学区指定学年秋季学期起止日期 / published autumn-term dates for a school district and academic starting year",
+      "excluded": "不查公共节假日，不读学生个人记录 / no public-holiday lookup or student personal records",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "district": {
+            "type": "string",
+            "description": "教育学区名称 / exact school-district name",
+            "minLength": 1
+          },
+          "academic_year": {
+            "type": "integer",
+            "description": "学年开始的公历年份，例如2026表示2026至2027学年 / academic starting year",
+            "minimum": 2020,
+            "maximum": 2035
+          }
+        },
+        "required": [
+          "district",
+          "academic_year"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "starts": {
+            "type": "string",
+            "description": "学期开始日期YYYY-MM-DD / first day of autumn term",
+            "minLength": 1
+          },
+          "ends": {
+            "type": "string",
+            "description": "学期结束日期YYYY-MM-DD / last day of autumn term",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "starts",
+          "ends"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "教育",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "district": "西湖学区",
+          "academic_year": 2026
+        },
+        "result": {
+          "starts": "2026-09-01",
+          "ends": "2027-01-20"
+        }
+      }
+    },
+    {
+      "name": "ticket.refund_rule",
+      "description": "查询指定活动与票种的公开退票规则 / published refund policy for an event and ticket class",
+      "excluded": "不执行退票或支付，不查询订单私人信息 / no refund execution, payments or private order lookup",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string",
+            "description": "活动名称或编号 / event name or identifier",
+            "minLength": 1
+          },
+          "ticket_type": {
+            "type": "string",
+            "description": "票种：standard普通票、flexible灵活票、nonrefundable不可退票 / ticket class",
+            "minLength": 1,
+            "enum": [
+              "standard",
+              "flexible",
+              "nonrefundable"
+            ]
+          }
+        },
+        "required": [
+          "event_id",
+          "ticket_type"
+        ],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "refundable": {
+            "type": "boolean",
+            "description": "规则是否允许退票 / whether this ticket class permits refunds"
+          },
+          "hours_before_event": {
+            "type": "integer",
+            "description": "最少提前小时数 / minimum hours before the event",
+            "minimum": 0,
+            "maximum": 720
+          },
+          "fee_percent": {
+            "type": "integer",
+            "description": "手续费百分数；不可退时为100 / fee percentage; 100 means nonrefundable",
+            "minimum": 0,
+            "maximum": 100
+          }
+        },
+        "required": [
+          "refundable",
+          "hours_before_event",
+          "fee_percent"
+        ],
+        "additionalProperties": false
+      },
+      "version": "1",
+      "read_only": true,
+      "domain": "文化",
+      "requires_session_authorization": false,
+      "example": {
+        "arguments": {
+          "event_id": "秋季音乐会",
+          "ticket_type": "standard"
+        },
+        "result": {
+          "refundable": true,
+          "hours_before_event": 24,
+          "fee_percent": 10
+        }
+      }
+    }
+  ]
+}

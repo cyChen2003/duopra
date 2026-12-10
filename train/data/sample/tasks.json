@@ -1,0 +1,35 @@
+{
+  "tasks": 30,
+  "tools": 50,
+  "languages": [
+    "en",
+    "zh"
+  ],
+  "categories": [
+    "backchannel_continue",
+    "clarify",
+    "direct",
+    "discover",
+    "redirect",
+    "self_answer",
+    "stop",
+    "unavailable"
+  ],
+  "super_scenes": [
+    "correction_cancel",
+    "direct_discovery",
+    "firstask",
+    "full_chain",
+    "redirect_backchannel",
+    "self_unavailable",
+    "speech_to_tool_control",
+    "stop_resume",
+    "late_controls",
+    "single_call",
+    "three_step_conditional",
+    "two_step_dependency",
+    "spoken_correction",
+    "required_clarification",
+    "transient_failure"
+  ]
+}

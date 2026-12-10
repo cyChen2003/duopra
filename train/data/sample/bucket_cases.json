@@ -1,0 +1,17 @@
+{
+  "direct_discovery": "example-019-en",
+  "firstask": "example-007-zh",
+  "full_chain": "example-003-en",
+  "self_unavailable": "example-020-zh",
+  "redirect_backchannel": "example-021-zh",
+  "stop_resume": "example-022-zh",
+  "speech_to_tool_control": "example-023-zh",
+  "correction_cancel": "example-024-en",
+  "late_controls": "example-017-zh",
+  "single_call": "example-009-zh",
+  "two_step_dependency": "example-025-en",
+  "three_step_conditional": "example-026-zh",
+  "spoken_correction": "example-027-zh",
+  "required_clarification": "example-028-en",
+  "transient_failure": "example-029-en"
+}
